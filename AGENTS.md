@@ -33,3 +33,29 @@ hand-editing `.kicad_pcb` s-expressions or kicad-cli alone.
 - Boring, standard tooling; C++ firmware; ESP32-S3; PlatformIO.
 - Sub-project repos under `kicad/` are standalone git repos (gitignored
   from the umbrella) — each with Gitea `dave/*` remotes.
+
+## KiCad PCB workflow — verified lessons (2026-11-30, do not re-learn)
+
+Full detail: `kicad/host-mag-usb/docs/lessons-learned.md`. The non-negotiables:
+
+- **DRC verification:** kicad-cli DRC report lines start with `[rule]:`, NEVER
+  `ERROR`. Count violations with `grep -c '^\[' report` — `grep '^ERROR'` is a
+  silent false-negative. `--exit-code-violations` exits 0 even with violations.
+  Sanity-check the checker against a known-bad file before trusting a 0.
+- **kicad-tools router is BROKEN on 2-layer boards** (routes onto disabled
+  In3.Cu). Hand-route via Python segment-block scripts + kicad-cli DRC loop.
+  `kicad-tools stitch` (GND vias), `drc`, `net-status`, `footprint-diff` are fine.
+- **kicad-cli pcb zone fill: not available headless in KiCad 10.**
+- **No F.Cu keepout under module bodies** — centre GND/thermal pads must reach
+  the pour via vias. B.Cu GND under modules is standard.
+- **After any konnect MCP batch edit:** DRC + spot-check pad nets vs schematic
+  netlist (it once scrambled 40/53 nets).
+- **Wio-SX1262 12P land pattern:** 1.27 mm pitch, 8+4 rows, 10.40 mm span,
+  1.6×0.6 mm pads (source: Seeed PADS reference `.efoo` in OPL). NOT the 2.54 mm
+  XIAO analysis. See lessons file + `WioSX1262_12P-1.27.kicad_mod`.
+- **SOT-223-3_TabPin2 tab = pin 2 (VOUT on LDOs)** — verify tab net assignment;
+  a tab on the wrong net silently shorts the rail.
+- **Power topology (host-mag-usb):** VBUS→LDO→+3.3V→F1→+3.3VA (MCU SPI rail).
+  Ferrite AFTER the LDO, never on the 5 V side.
+- Before any footprint of an unobtainable module: find the manufacturer's
+  PADS/land-pattern file — it beats the datasheet PDF.

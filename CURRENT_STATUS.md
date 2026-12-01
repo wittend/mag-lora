@@ -1,7 +1,21 @@
 # mag-lora — Current Status
 
 **Date:** 2026-11-23 · **Snapshot of:** repo organization + component status, with recommended next steps.
-**Last updated:** 2026-11-28 (net-assignment session) — host-mag-usb PCB: **full netlist assigned** (konnect `update_pcb_from_schematic`, 137 pads, 0 conflicts) after fixing two wrong parts: **J1 was a microSD slot** (`DM3BT-DSF-PEJS` mis-copied from the 2sayle seed project — its LCEDA symbol even carries SD-card pins) → now the real **XKB U262-16XN USB-C 16P** (stock footprint, LCSC C319148, same part as the Adafruit Feather USB-C board); **D1** (unverifiable vendor ESD BGA) → stock **USBLC6-2SC6** SOT-23-6. DRC **0 errors** (board `min_hole_clearance` 0.30→0.15 for the XKB's NPTH vendor geometry). Next: routing, then Gerbers.
+**Last updated:** 2026-11-30 (host-mag-usb U2 fix + routing session) — the **Wio-SX1262
+(U2) land pattern was wrong** (authored 6+6 rows / 12.4 mm span) and was rebuilt from
+**Seeed's own PADS reference** (`.efoo` in the OPL lib): 8+4 rows, 10.40 mm span,
+1.6×0.6 mm pads — Dave's physical measurements of the sibling modules (Wio-S3
+16.63×21.75 mm; XIAO-ESP32-S3 21.2×18.7 mm, 2.54 mm XIAO pitch) went in as
+verification context. Also fixed a **power-topology bug**: F1 sat on the 5 V side,
+feeding 5 V to the Wio VCC (3.6 V max) — now `VBUS→AMS1117→+3.3V{U2 VCC}→F1→+3.3VA`.
+GND stitched (0.6/0.3 vias to the B.Cu pour). **All session lessons are persisted**
+in `kicad/host-mag-usb/docs/lessons-learned.md` (+ condensed rules in umbrella
+`AGENTS.md`) — DRC verification method, Wio-SX1262 12P geometry & source, power
+topology, SOT-223 tab trap, konnect/router/zone-fill tooling status, board state
+snapshot. The **kicad-tools router is abandoned for this board** (routes onto a
+disabled inner layer on 2-layer designs). Board effective clearance is 0.2 mm (KiCad
+10 keeps DRC rules in the board file), not the 0.1 assumed from the .kicad_pro.
+**Remaining work: 16 nets / 39 pads hand-routed** → DRC 0 → commit + Gerbers.
 **Convention:** keep this file current with each commit that changes project state.
 
 ## 1. Repository organization
@@ -140,9 +154,14 @@ resolution).
 `update_pcb_from_schematic` (`differing_footprints: replace`) — 23
 footprints updated, J1/D1 replaced, 137 pads netted, 0 conflicts; J1
 re-rotated to the left edge (Feather-verified 2.92 mm inset, rot 270).
-**Next:** route (power rails → USB-D ≤2 right-angle bends → no copper in
-the S3 antenna zone), bottom GND pour, cosmetic silk pass, commit +
-Gerbers.
+**2026-11-30 (this session):** U2 footprint rebuilt from Seeed's PADS reference
+(§7 item 2 of the sub-repo design doc); power-topology bug fixed (F1 after the
+LDO, Wio VCC on the 3.3 V rail); GND pads vias-stitched to the B.Cu pour;
+routing via `kicad-tools route --preserve-existing` (kicad-tools 17-tool suite +
+KiDiff + kikit installed this session). No module-body F.Cu keep-outs (S3-MINI-1
+has center GND/thermal pads that must pour-via; B.Cu GND under bodies is a net
+positive) — F.Cu-under-module is a pre-fab visual check. **Next:** finish the
+remaining nets → DRC-clean (verify with `grep -c '^\['`) → commit + Gerbers.
 
 KiCad 10 gotchas learned while building the generator (worth keeping):
 - embedded `lib_symbols` names must be **qualified** (`Device:C`) to match the
