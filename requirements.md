@@ -1,5 +1,8 @@
 # Requirements
 
+Maintain CHANGELOG.md for each component of this project before every Gittea and Gihub commit.
+
+
 ## Goals
 
  A project for creating a remote sensor for gathering data from the RM-3100CM sensor module via a LoRa RF signalling.

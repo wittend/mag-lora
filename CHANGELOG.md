@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial project scaffold.
 - `CURRENT_STATUS.md`: recorded the xiao host service + SPA completion
   (REQ-013/014, 2026-12-15) and the Python-service decision.
+- `kicad/xiao-mag-lora`: firmware serial command parser (type-0x04 config
+  frames, cmd id in the `rsvd` byte) — the SPA control buttons (TX test /
+  sleep / config) are now implemented end-to-end; 39/39 host tests, device
+  build green. Hardware finding: the XIAO ESP32-S3 in the Wio-S3 kit has no
+  battery-voltage ADC net, so battery % is not obtainable on this board.
 
 ### Changed
 

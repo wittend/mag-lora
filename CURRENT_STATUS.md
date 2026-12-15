@@ -1,7 +1,7 @@
 # mag-lora — Current Status
 
 **Date:** 2026-11-23 · **Snapshot of:** repo organization + component status, with recommended next steps.
-**Last updated:** 2026-12-15 (xiao-mag-lora host service + SPA) — **REQ-013/014 implemented** in `kicad/xiao-mag-lora`: FastAPI host service (`src/host/service/server.py`) with SQLite history, WebSocket live telemetry, status/health/frames REST and a control endpoint, plus a vanilla-JS console (`src/host/spa/`, no build step). Reuses `decode.py` as the single 26 B decoder; `make spa` (live serial) / `make spa-sim` (synthetic node) / `--replay capture.bin` all verified. Control buttons write type-0x04 config frames — firmware serial command handling still pending; battery/SNR/RSSI panels show “—” until the heartbeat extension lands (no wire-format change). Prior:
+**Last updated:** 2026-12-15 (xiao firmware command parser) — the SPA control buttons (TX test / sleep / config) are now implemented end-to-end: the firmware parses type-0x04 config frames from its USB serial port (command id in the `rsvd` byte; `src/firmware/src/cmd.cpp`, resyncing on the magic like `decode.py`) and answers on the same port — tx-test sends a marked data frame, sleep deep-sleeps 60 s, config is acked. 39/39 host tests, device build green; bench verification still pending the 4 SX1262 control pins. Hardware finding from the doc hunt: the XIAO ESP32-S3 in the Wio-S3 kit has **no battery-voltage ADC net** (`ADC_BAT`/GPIO10 exists only on the -Plus; no VBAT pin), so battery % is not obtainable on this board; SNR/RSSI await a bench-time raw `GetPacketStatus` SPI read (RadioLib 7.x exposes no API). Prior: 2026-12-15 (xiao host service + SPA) — **REQ-013/014 implemented** in `kicad/xiao-mag-lora`: FastAPI host service (`src/host/service/server.py`) with SQLite history, WebSocket live telemetry, status/health/frames REST and a control endpoint, plus a vanilla-JS console (`src/host/spa/`, no build step). Reuses `decode.py` as the single 26 B decoder; `make spa` (live serial) / `make spa-sim` (synthetic node) / `--replay capture.bin` all verified. Prior:
   **2026-11-30 (host-mag-usb U2 fix + routing session):** the **Wio-SX1262
 (U2) land pattern was wrong** (authored 6+6 rows / 12.4 mm span) and was rebuilt from
 **Seeed's own PADS reference** (`.efoo` in the OPL lib): 8+4 rows, 10.40 mm span,
@@ -87,6 +87,12 @@ FastAPI + SQLite + WebSocket + vanilla-JS console, `make spa` / `make spa-sim`;
 verified against sim and replayed captures (frame resync, CRC skip, hb parse).
 Decision: the host *service* is Python (boring, reuses the tested decoder); the
 REQ-012 field client remains Go/C/C++/Rust static binary, not started.
+
+**2026-12-15 (firmware) update:** serial command parser landed (see header
+note) — `src/firmware/include/cmd.hpp` + `src/firmware/src/cmd.cpp`, 8 new
+native tests (39/39 total), `docs/payload_format.md` documents the `rsvd`
+reuse. Stale SPI-pin comment in `radio_sx1262.hpp` corrected (`xiao_pins.hpp`
+is the source of truth).
 
 **Open / blocking:**
 - 🔶 **The one remaining unknown for the bench:** the 4 SX1262 **control
