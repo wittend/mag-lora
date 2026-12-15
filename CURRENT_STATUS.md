@@ -1,7 +1,8 @@
 # mag-lora — Current Status
 
 **Date:** 2026-11-23 · **Snapshot of:** repo organization + component status, with recommended next steps.
-**Last updated:** 2026-11-30 (host-mag-usb U2 fix + routing session) — the **Wio-SX1262
+**Last updated:** 2026-12-15 (xiao-mag-lora host service + SPA) — **REQ-013/014 implemented** in `kicad/xiao-mag-lora`: FastAPI host service (`src/host/service/server.py`) with SQLite history, WebSocket live telemetry, status/health/frames REST and a control endpoint, plus a vanilla-JS console (`src/host/spa/`, no build step). Reuses `decode.py` as the single 26 B decoder; `make spa` (live serial) / `make spa-sim` (synthetic node) / `--replay capture.bin` all verified. Control buttons write type-0x04 config frames — firmware serial command handling still pending; battery/SNR/RSSI panels show “—” until the heartbeat extension lands (no wire-format change). Prior:
+  **2026-11-30 (host-mag-usb U2 fix + routing session):** the **Wio-SX1262
 (U2) land pattern was wrong** (authored 6+6 rows / 12.4 mm span) and was rebuilt from
 **Seeed's own PADS reference** (`.efoo` in the OPL lib): 8+4 rows, 10.40 mm span,
 1.6×0.6 mm pads — Dave's physical measurements of the sibling modules (Wio-S3
@@ -81,6 +82,12 @@ Jeremy Erhardt). Requirements deltas: prefer off-the-shelf XIAO-series
 components; SPA shared with the wio sibling. L76K PCN reviewed:
 fix-LED removed only — pin/electrical interface unchanged.
 
+**2026-12-15 update:** host service + SPA (REQ-013/014) implemented in-repo —
+FastAPI + SQLite + WebSocket + vanilla-JS console, `make spa` / `make spa-sim`;
+verified against sim and replayed captures (frame resync, CRC skip, hb parse).
+Decision: the host *service* is Python (boring, reuses the tested decoder); the
+REQ-012 field client remains Go/C/C++/Rust static binary, not started.
+
 **Open / blocking:**
 - 🔶 **The one remaining unknown for the bench:** the 4 SX1262 **control
   pins** (CS/DIO1/BUSY/RST) in `include/xiao_pins.hpp` are `[BENCH-VERIFY]`
@@ -88,8 +95,9 @@ fix-LED removed only — pin/electrical interface unchanged.
   `begin: OK/FAIL` at boot — fix path is a one-line edit per pin.
 - **Not started:** real RM3100 + MCP9808 sensor reads (dummy sample today),
   GNSS on-device verification, WiFi/BLE provisioning (off in normal op),
-  Linux host client, SPA web app, history storage, field node (solar +
+  Linux host client (umbrella `src/`), field node (solar +
   LiFePO4 + PVC enclosure), range evaluation, CI/artifacting (REQ-015).
+  (SPA + history storage now live in the xiao repo — 2026-12-15.)
 - 🏗️ **KiCad project scaffolded** (`kicad/xiao-carrier`, KiCad 10, 5 subsystem
   sheets, lib tables) — schematic capture not started. Footprint gap: **L76K
   (109100021) not in the OPL library**; XIAO ESP32-S3 + Wio-SX1262 available
@@ -190,7 +198,9 @@ KiCad 10 gotchas learned while building the generator (worth keeping):
    replace the dummy `read_sample()`.
 5. Verify L76K GNSS lock + clock discipline on-device.
 6. WiFi/BLE provisioning mode (REQ-010).
-7. Start the Linux host client + SPA in the umbrella `src/` (REQ-012…014) —
+7. ~~Start the Linux host client + SPA in the umbrella `src/` (REQ-012…014)~~ —
+   SPA + history done **in the xiao repo** 2026-12-15 (Python service, decision
+   logged there); the REQ-012 static field client (Go/C/C++/Rust) is the rest.
    per requirements: Go/C/C++/Rust, portability across major distros.
 8. Field node: solar + LiFePO4 + PVC enclosure (REQ-008/009), incl. the
    P1-Pro power-wiring teardown (Q5).
