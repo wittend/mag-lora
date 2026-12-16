@@ -85,3 +85,4 @@ fp-info-cache
 build/
 sdkconfig
 sdkconfig.old
+site/

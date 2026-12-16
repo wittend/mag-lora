@@ -28,6 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CI workflow (`.github/workflows/ci.yml`) vet/test the module and upload a
   versioned static artifact to `dist/`. Not yet in scope: direct-to-radio
   backends, provisioning, firmware update.
+- **Documentation system**: MkDocs + Material sites for all four repos
+  (`mkdocs.yml` + `docs/` + `.readthedocs.yaml` + `docs/requirements.txt`,
+  all builds verified). New pages: umbrella `docs/index.md` + `docs/
+  architecture.md` (host stack) + `docs/progress/002-2026-12-16.md`;
+  xiao `docs/index.md` + `architecture.md` + `development.md`;
+  host-mag-usb `docs/index.md`; wio-mag-lora `docs/index.md` + new
+  `README.md` (`software_requirements.md` moved into `docs/`). Xiao
+  completion report §2–§6 filled with current evidence; progress reports
+  appended (xiao 01-002, umbrella docs/progress 002). Standing rule added
+  to `AGENTS.md`: docs stay current with every state-changing commit.
 
 ### Changed
 

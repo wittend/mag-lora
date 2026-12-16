@@ -1,0 +1,24 @@
+site_name: mag-lora
+site_description: Umbrella documentation for the mag-lora solar-powered LoRa magnetometer telemetry project
+repo_url: https://github.com/wittend/mag-lora
+docs_dir: docs
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - toc.follow
+
+markdown_extensions:
+  - tables
+  - fenced_code
+  - admonition
+  - attr_list
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Host stack architecture: architecture.md
+  - PCB design plan: pcb_design_plan.md
+  - Progress log: progress/002-2026-12-16.md

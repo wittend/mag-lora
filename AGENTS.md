@@ -29,6 +29,13 @@ hand-editing `.kicad_pcb` s-expressions or kicad-cli alone.
 
 - `CURRENT_STATUS.md` (umbrella) must be updated with each commit that
   changes project state.
+- **Docs stay current** (Dave, 2026-12-16): every repo has a MkDocs site
+  (`mkdocs.yml` + `docs/` + `.readthedocs.yaml`). A commit that changes
+  project state must update the matching docs: `CURRENT_STATUS.md`,
+  `CHANGELOG.md`, and — where the change alters behaviour, interfaces, or
+  requirement status — the relevant `docs/` pages and the xiao
+  `project-docs/` series (progress report + completion-report traceability
+  matrix). Docs are part of the deliverable, not an afterthought.
 - No pushes to Gitea/GitHub without explicit approval per push batch.
 - Boring, standard tooling; C++ firmware; ESP32-S3; PlatformIO.
 - Sub-project repos under `kicad/` are standalone git repos (gitignored

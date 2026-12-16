@@ -110,6 +110,15 @@ guard and `--json`). Umbrella CI workflow added (REQ-015): vet + tests +
 static artifact to `dist/`. Not yet in scope: direct-to-radio backends,
 provisioning (region/channel/keys), firmware update.
 
+**2026-12-16 (docs) update:** all four repos now carry MkDocs + Material
+sites (`mkdocs.yml` + `docs/` + `.readthedocs.yaml`; builds verified):
+umbrella (new `index.md`, `architecture.md`, progress log 002), xiao (new
+`index.md`, `architecture.md`, `development.md`; completion report §2–§6
+filled with evidence; progress report 002), host-mag-usb (`index.md`),
+wio-mag-lora (`index.md`, new README, `software_requirements.md` →
+`docs/`). Standing rule in `AGENTS.md`: docs stay current with every
+state-changing commit.
+
 **Open / blocking:**
 - 🔶 **The one remaining unknown for the bench:** the 4 SX1262 **control
   pins** (CS/DIO1/BUSY/RST) in `include/xiao_pins.hpp` are `[BENCH-VERIFY]`
@@ -249,9 +258,10 @@ KiCad 10 gotchas learned while building the generator (worth keeping):
     Actions: decoder self-test + host unit tests + service/SPA smoke test +
     device build with versioned `dist/` artifacts); umbrella CI added 2026-12-16 for the
     field client (static binary artifact). Remaining: a Gitea runner.
-15. Fill in the completion-report evidence (sections 3–4) in
-    `kicad/xiao-mag-lora/project-docs/02-completion-report.md` as each
-    requirement verifies.
+15. ~~Fill in the completion-report evidence (sections 3–4) in
+    `kicad/xiao-mag-lora/project-docs/02-completion-report.md`~~ — **filled
+    to current state 2026-12-16** (host-side REQs with evidence; bench REQs
+    stay TBD until the bench closes them).
 
 **E. Push policy:** umbrella + xiao pushed to both remotes (Gitea + GitHub);
 wio-mag-lora + host-mag-usb to Gitea. Keep pushing as work lands.

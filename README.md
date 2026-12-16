@@ -21,7 +21,7 @@ history and remotes and is gitignored here (see `kicad/README.md`):
 
 - `kicad/` — hardware sub-projects (standalone repos, see above)
 - `src/` — host-side software (Go module `maglora`; `maglora` field client v1, static binary)
-- `docs/` — cross-project documentation
+- `docs/` — cross-project documentation (MkDocs site: `mkdocs serve` from the repo root; RTD config in `.readthedocs.yaml`)
 - `assets/` — shared images, icons, static source material
 - `contrib/` — community contributions, patches, ideas
 - `tests/` — unit tests for host-side code
