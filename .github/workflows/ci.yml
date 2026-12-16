@@ -1,0 +1,60 @@
+# REQ-015 (umbrella side): CI for the host-side software in src/.
+#
+# The firmware/SPA/host-service CI lives in kicad/xiao-mag-lora/.github/
+# (standalone sub-repo). This workflow covers the field client (REQ-012):
+# go vet + unit tests + static-binary build + versioned artifact in dist/.
+#
+# Artifacts are named maglora-<version> where <version> is the git tag on
+# tag pushes (vX.Y.Z) and the short SHA otherwise.
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  client:
+    name: Field client (Go static binary)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.4"
+
+      - name: Vet + unit tests
+        working-directory: src
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Resolve version (tag or short SHA)
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build static binary (CGO off, stripped)
+        working-directory: src
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p ../dist
+          go build -trimpath \
+            -ldflags "-s -w -X main.version=${{ steps.ver.outputs.version }}" \
+            -o ../dist/maglora-${{ steps.ver.outputs.version }} \
+            ./cmd/maglora
+
+      - name: Sanity-run the binary
+        run: ./dist/maglora-${{ steps.ver.outputs.version }} version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maglora-${{ steps.ver.outputs.version }}
+          path: dist/maglora-*

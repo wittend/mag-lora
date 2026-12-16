@@ -19,6 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `kicad/xiao-mag-lora`: CI v1 (REQ-015) — GitHub Actions workflow running
   the decoder self-test, firmware host unit tests, service/SPA smoke test
   (sim), and the ESP32-S3 device build with versioned `dist/` artifacts.
+- REQ-012 **field client** v1: `maglora`, a static single-binary Go CLI in
+  `src/` (module `maglora`, stdlib-only, `CGO_ENABLED=0`). Talks to the xiao
+  host service over its REST API: `status`, `frames`, `tail` (1 Hz poll),
+  `health`, `control <test|sleep|config>`, `version`; `--json` output, `—`
+  for fields the node doesn't report (vbat on this board, SNR/RSSI pre-
+  bench). Umbrella `Makefile` (`client`/`client-test`/`dist`) and a second
+  CI workflow (`.github/workflows/ci.yml`) vet/test the module and upload a
+  versioned static artifact to `dist/`. Not yet in scope: direct-to-radio
+  backends, provisioning, firmware update.
 
 ### Changed
 

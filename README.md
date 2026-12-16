@@ -20,7 +20,7 @@ history and remotes and is gitignored here (see `kicad/README.md`):
 ## Layout
 
 - `kicad/` — hardware sub-projects (standalone repos, see above)
-- `src/` — host-side client code (Go module `maglora`; not yet implemented)
+- `src/` — host-side software (Go module `maglora`; `maglora` field client v1, static binary)
 - `docs/` — cross-project documentation
 - `assets/` — shared images, icons, static source material
 - `contrib/` — community contributions, patches, ideas
@@ -32,16 +32,17 @@ history and remotes and is gitignored here (see `kicad/README.md`):
 ## Current status
 
 Early phase. The node-side proof of concept (frame codec, SX1262 driver, host
-decoder) is complete and host-tested in `kicad/xiao-mag-lora`; the first
-2-node bench link test is pending. The Linux host client and web app are not
-yet started. See `CURRENT_STATUS.md` for details.
+decoder, firmware command parser) is complete and host-tested in
+`kicad/xiao-mag-lora`; the first 2-node bench link test is pending. The
+Linux host service + SPA (REQ-013/014) and the `maglora` field client v1
+(REQ-012, static Go binary) are live. See `CURRENT_STATUS.md` for details.
 
 ## Testing
 
-Host-side unit tests (Go) run from the repo root once code lands in `src/`:
+Field-client unit tests (Go) run via the Makefile (the module root is `src/`):
 
 ```
-go test ./...
+make client-test   # go vet + go test on src/
 ```
 
 Firmware and decoder tests live in `kicad/xiao-mag-lora` (PlatformIO + a

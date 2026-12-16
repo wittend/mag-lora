@@ -86,7 +86,7 @@ fix-LED removed only — pin/electrical interface unchanged.
 FastAPI + SQLite + WebSocket + vanilla-JS console, `make spa` / `make spa-sim`;
 verified against sim and replayed captures (frame resync, CRC skip, hb parse).
 Decision: the host *service* is Python (boring, reuses the tested decoder); the
-REQ-012 field client remains Go/C/C++/Rust static binary, not started.
+REQ-012 field client is Go (static binary) — v1 landed 2026-12-16 (see below).
 
 **2026-12-15 (firmware) update:** serial command parser landed (see header
 note) — `src/firmware/include/cmd.hpp` + `src/firmware/src/cmd.cpp`, 8 new
@@ -101,6 +101,15 @@ First CI run exposed a real dependency-drift bug: `lib_deps` referenced
 unpinned RadioLib `master`; CI's fresh clone got v8.x (API break), local was
 only green via the `.pio` cache — now pinned to tag 7.8.1.
 
+**2026-12-16 (client) update:** REQ-012 v1 — `maglora` field client in
+umbrella `src/`: stdlib-only Go, single static binary (`make client` →
+`dist/maglora`), commands `status`/`frames`/`tail`/`health`/`control
+<test|sleep|config>`/`version` against the xiao host service REST API.
+Verified live against the sim service (all commands incl. the 501 control
+guard and `--json`). Umbrella CI workflow added (REQ-015): vet + tests +
+static artifact to `dist/`. Not yet in scope: direct-to-radio backends,
+provisioning (region/channel/keys), firmware update.
+
 **Open / blocking:**
 - 🔶 **The one remaining unknown for the bench:** the 4 SX1262 **control
   pins** (CS/DIO1/BUSY/RST) in `include/xiao_pins.hpp` are `[BENCH-VERIFY]`
@@ -108,9 +117,9 @@ only green via the `.pio` cache — now pinned to tag 7.8.1.
   `begin: OK/FAIL` at boot — fix path is a one-line edit per pin.
 - **Not started:** real RM3100 + MCP9808 sensor reads (dummy sample today),
   GNSS on-device verification, WiFi/BLE provisioning (off in normal op),
-  Linux host client (umbrella `src/`), field node (solar +
-  LiFePO4 + PVC enclosure), range evaluation, CI/artifacting (REQ-015).
-  (SPA + history storage now live in the xiao repo — 2026-12-15.)
+  field node (solar + LiFePO4 + PVC enclosure), range evaluation.
+  (SPA + history storage live in the xiao repo — 2026-12-15; CI v1 green on
+  GitHub Actions + REQ-012 client v1 — 2026-12-16.)
 - 🏗️ **KiCad project scaffolded** (`kicad/xiao-carrier`, KiCad 10, 5 subsystem
   sheets, lib tables) — schematic capture not started. Footprint gap: **L76K
   (109100021) not in the OPL library**; XIAO ESP32-S3 + Wio-SX1262 available
@@ -212,9 +221,10 @@ KiCad 10 gotchas learned while building the generator (worth keeping):
 5. Verify L76K GNSS lock + clock discipline on-device.
 6. WiFi/BLE provisioning mode (REQ-010).
 7. ~~Start the Linux host client + SPA in the umbrella `src/` (REQ-012…014)~~ —
-   SPA + history done **in the xiao repo** 2026-12-15 (Python service, decision
-   logged there); the REQ-012 static field client (Go/C/C++/Rust) is the rest.
-   per requirements: Go/C/C++/Rust, portability across major distros.
+   SPA + history done **in the xiao repo** 2026-12-15 (Python service); REQ-012
+   `maglora` field client v1 landed 2026-12-16 (static Go binary, see update
+   above). Remaining REQ-012: direct-to-radio backends, provisioning
+   (region/channel/keys), firmware update.
 8. Field node: solar + LiFePO4 + PVC enclosure (REQ-008/009), incl. the
    P1-Pro power-wiring teardown (Q5).
 9. Range evaluation to the ≤1 km LoS target (REQ-017).
@@ -237,8 +247,8 @@ KiCad 10 gotchas learned while building the generator (worth keeping):
 13a. Add GitHub mirrors (`wittend/*`) for wio + host-mag-usb — parity with xiao, if wanted.
 14. ~~Add CI to the xiao repo (REQ-015)~~ — **v1 landed 2026-12-15** (GitHub
     Actions: decoder self-test + host unit tests + service/SPA smoke test +
-    device build with versioned `dist/` artifacts). Remaining: field-client
-    job (with REQ-012) and a Gitea runner.
+    device build with versioned `dist/` artifacts); umbrella CI added 2026-12-16 for the
+    field client (static binary artifact). Remaining: a Gitea runner.
 15. Fill in the completion-report evidence (sections 3–4) in
     `kicad/xiao-mag-lora/project-docs/02-completion-report.md` as each
     requirement verifies.
