@@ -228,8 +228,10 @@ KiCad 10 gotchas learned while building the generator (worth keeping):
 13. ~~Create Gitea remotes for `wio-mag-lora` / `host-mag-usb`~~ — **done 2026-11-27** (both
     pushed; see §1 table). GitHub mirrors: open, on request.
 13a. Add GitHub mirrors (`wittend/*`) for wio + host-mag-usb — parity with xiao, if wanted.
-14. Add CI to the xiao repo (REQ-015) — at minimum `run_host_test.sh` +
-    `decode.py --selftest` + `pio run -e native`.
+14. ~~Add CI to the xiao repo (REQ-015)~~ — **v1 landed 2026-12-15** (GitHub
+    Actions: decoder self-test + host unit tests + service/SPA smoke test +
+    device build with versioned `dist/` artifacts). Remaining: field-client
+    job (with REQ-012) and a Gitea runner.
 15. Fill in the completion-report evidence (sections 3–4) in
     `kicad/xiao-mag-lora/project-docs/02-completion-report.md` as each
     requirement verifies.

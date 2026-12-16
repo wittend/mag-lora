@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sleep / config) are now implemented end-to-end; 39/39 host tests, device
   build green. Hardware finding: the XIAO ESP32-S3 in the Wio-S3 kit has no
   battery-voltage ADC net, so battery % is not obtainable on this board.
+- `kicad/xiao-mag-lora`: CI v1 (REQ-015) — GitHub Actions workflow running
+  the decoder self-test, firmware host unit tests, service/SPA smoke test
+  (sim), and the ESP32-S3 device build with versioned `dist/` artifacts.
 
 ### Changed
 
