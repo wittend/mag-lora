@@ -94,6 +94,13 @@ native tests (39/39 total), `docs/payload_format.md` documents the `rsvd`
 reuse. Stale SPI-pin comment in `radio_sx1262.hpp` corrected (`xiao_pins.hpp`
 is the source of truth).
 
+**2026-12-15/16 (CI) update:** REQ-015 v1 landed — GitHub Actions workflow in
+the xiao repo (decoder self-test + host unit tests + SPA check + service/SPA
+smoke test in sim + ESP32-S3 device build with versioned `dist/` artifacts).
+First CI run exposed a real dependency-drift bug: `lib_deps` referenced
+unpinned RadioLib `master`; CI's fresh clone got v8.x (API break), local was
+only green via the `.pio` cache — now pinned to tag 7.8.1.
+
 **Open / blocking:**
 - 🔶 **The one remaining unknown for the bench:** the 4 SX1262 **control
   pins** (CS/DIO1/BUSY/RST) in `include/xiao_pins.hpp` are `[BENCH-VERIFY]`
